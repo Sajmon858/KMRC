@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>KMCR — Formularz Discord</title>
+  <style>
+    body{font-family:Arial,sans-serif;background:#0f1724;color:#e6eef6;padding:20px;display:flex;justify-content:center}
+    .container{width:100%;max-width:900px}
+    h1{color:#06b6d4}
+    form{display:grid;gap:12px;background:#0b1220;padding:20px;border-radius:12px}
+    label{display:block;margin-top:6px;color:#94a3b8}
+    input, textarea, select{width:100%;padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.1);background:transparent;color:#e6eef6}
+    button{padding:10px 16px;border:none;border-radius:8px;background:linear-gradient(90deg,#06b6d4,#8b5cf6);color:#02212b;font-weight:700;cursor:pointer;margin-top:10px}
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>KARTA MEDYCZNYCH CZYNNOŚCI RATUNKOWYCH — KMCR</h1>
+  <form id="kmcrForm">
+    <label>Imię i nazwisko pacjenta</label>
+    <input type="text" id="patient_name" required>
+
+    <label>Data urodzenia</label>
+    <input type="date" id="patient_dob">
+
+    <label>Płeć</label>
+    <select id="patient_gender"><option value="">—</option><option value="M">M</option><option value="K">K</option></select>
+
+    <label>PESEL</label>
+    <input type="text" id="patient_pesel">
+
+    <label>Adres</label>
+    <input type="text" id="patient_address">
+
+    <label>Rodzaj zespołu</label>
+    <select id="team_type"><option value="">—</option><option value="P">🚑 P</option><option value="S">S</option><option value="HEMS">HEMS</option></select>
+
+    <label>Numer zespołu</label>
+    <input type="text" id="team_number">
+
+    <label>Miejsce zdarzenia</label>
+    <input type="text" id="incident_place">
+
+    <label>Data wezwania</label>
+    <input type="date" id="call_date">
+
+    <label>Godzina wezwania</label>
+    <input type="time" id="call_time">
+
+    <label>Czas dotarcia na miejsce</label>
+    <input type="time" id="arrival_time">
+
+    <label>Główne dolegliwości / mechanizm urazu</label>
+    <textarea id="main_complaints"></textarea>
+
+    <label>Wywiad od pacjenta/świadków</label>
+    <textarea id="history"></textarea>
+
+    <label>Choroby przewlekłe</label>
+    <input type="text" id="chronic">
+
+    <label>Leki</label>
+    <input type="text" id="meds">
+
+    <label>Alergie</label>
+    <input type="text" id="allergies">
+
+    <label>Badanie ABCDE (A)</label>
+    <input type="text" id="abcde_a">
+
+    <label>Badanie ABCDE (B)</label>
+    <input type="text" id="abcde_b">
+
+    <label>Badanie ABCDE (C)</label>
+    <input type="text" id="abcde_c">
+
+    <label>Badanie ABCDE (D)</label>
+    <input type="text" id="abcde_d">
+
+    <label>Badanie ABCDE (E)</label>
+    <input type="text" id="abcde_e">
+
+    <label>Inne czynności / uwagi</label>
+    <textarea id="other_actions"></textarea>
+
+    <label>Decyzja zespołu</label>
+    <input type="text" id="team_decision">
+
+    <label>Podpis kierownika ZRM</label>
+    <input type="text" id="chief_signature">
+
+    <label>Podpis członka zespołu</label>
+    <input type="text" id="member_signature">
+
+    <button type="submit">Wyślij na Discord</button>
+  </form>
+</div>
+
+<script>
+const DISCORD_WEBHOOK_URL = 'https://discord.com/api/webhooks/1437766816750637088/ow9ue3VNZ0mX1s-LD6Jq3w6o00gG8QzYQhLpMgGKcufoIZg6B0xBwSNTJZA2l8p4AkdB';
+
+document.getElementById('kmcrForm').addEventListener('submit', async function(e){
+    e.preventDefault();
+
+    const payload = {
+        username: 'KMCR Bot',
+        embeds: [{
+            title: 'KARTA MEDYCZNYCH CZYNNOŚCI RATUNKOWYCH',
+            color: 3447003,
+            fields: [
+                {name:'Imię i nazwisko', value: document.getElementById('patient_name').value || '-', inline:true},
+                {name:'Data urodzenia', value: document.getElementById('patient_dob').value || '-', inline:true},
+                {name:'Płeć', value: document.getElementById('patient_gender').value || '-', inline:true},
+                {name:'PESEL', value: document.getElementById('patient_pesel').value || '-', inline:true},
+                {name:'Adres', value: document.getElementById('patient_address').value || '-', inline:false},
+                {name:'Rodzaj zespołu', value: document.getElementById('team_type').value || '-', inline:true},
+                {name:'Numer zespołu', value: document.getElementById('team_number').value || '-', inline:true},
+                {name:'Miejsce zdarzenia', value: document.getElementById('incident_place').value || '-', inline:false},
+                {name:'Data wezwania', value: document.getElementById('call_date').value || '-', inline:true},
+                {name:'Godzina wezwania', value: document.getElementById('call_time').value || '-', inline:true},
+                {name:'Czas dotarcia', value: document.getElementById('arrival_time').value || '-', inline:true},
+                {name:'Dolegliwości / uraz', value: document.getElementById('main_complaints').value || '-', inline:false},
+                {name:'Wywiad', value: document.getElementById('history').value || '-', inline:false},
+                {name:'Choroby przewlekłe', value: document.getElementById('chronic').value || '-', inline:true},
+                {name:'Leki', value: document.getElementById('meds').value || '-', inline:true},
+                {name:'Alergie', value: document.getElementById('allergies').value || '-', inline:true},
+                {name:'Badanie ABCDE', value: `A:${document.getElementById('abcde_a').value || '-'}, B:${document.getElementById('abcde_b').value || '-'}, C:${document.getElementById('abcde_c').value || '-'}, D:${document.getElementById('abcde_d').value || '-'}, E:${document.getElementById('abcde_e').value || '-'}`, inline:false},
+                {name:'Inne czynności', value: document.getElementById('other_actions').value || '-', inline:false},
+                {name:'Decyzja zespołu', value: document.getElementById('team_decision').value || '-', inline:false},
+                {name:'Podpis kierownika', value: document.getElementById('chief_signature').value || '-', inline:true},
+                {name:'Podpis członka', value: document.getElementById('member_signature').value || '-', inline:true}
+            ],
+            timestamp: new Date()
+        }]
+    };
+
+    try{
+        const res = await fetch(DISCORD_WEBHOOK_URL, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+        if(res.ok){alert('Karta KMCR wysłana na Discord!'); document.getElementById('kmcrForm').reset();}
+        else{alert('Błąd wysyłki, sprawdź konsolę.');}
+    }catch(err){console.error(err); alert('Nie udało się wysłać!');}
+});
+</script>
+</body>
+</html>
